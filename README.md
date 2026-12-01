@@ -36,7 +36,7 @@ asignaciones e incidencias desde la web; cada repartidor consulta y actualiza su
 | `backend/` | API REST                         | Laravel 13 + Sanctum, PHP 8.5, PostgreSQL (Neon) |
 | `web/`     | Aplicación web (todos los roles) | Angular 21 + Bootstrap 5                         |
 | `movil/`   | Aplicación del repartidor        | Ionic 9 + Angular 22 + Capacitor                 |
-| `docs/`    | Modelo de datos                  | `modelo_relacional.dbml` (se puede pegar en https://dbdiagram.io) |
+| `docs/`    | Modelo de datos                  | `modelo_relacional.dbml`                         |
 
 Las reglas del proyecto y el patrón para agregar módulos están en [`docs/guia-detallada.md`](docs/guia-detallada.md).
 
