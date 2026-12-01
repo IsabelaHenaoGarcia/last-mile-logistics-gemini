@@ -1,0 +1,114 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/pedidos" text="" aria-label="Volver"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Pedido {{ pedido()?.numero }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (error(); as mensaje) {
+    <app-sin-conexion [mensaje]="mensaje" (reintentar)="cargar()" />
+  }
+
+  @if (cargando()) {
+    <div class="centrado">
+      <ion-spinner aria-label="Cargando"></ion-spinner>
+    </div>
+  } @else if (pedido(); as p) {
+    @if (errorAccion(); as mensaje) {
+      <div class="aviso aviso-error" role="alert">{{ mensaje }}</div>
+    }
+
+    <div class="tarjeta fila">
+      <strong class="numero">{{ p.numero }}</strong>
+      <app-insignia [valor]="p.estado" />
+    </div>
+
+    <div class="tarjeta">
+      <h3>Recoger en</h3>
+      <p>{{ p.comercio?.nombre }} · {{ p.comercio?.direccion_recogida }}</p>
+    </div>
+
+    <div class="tarjeta">
+      <h3>Entregar en</h3>
+      <p>{{ p.direccion }} · {{ p.barrio }}</p>
+      @if (p.indicaciones) {
+        <p class="texto-suave">Indicaciones: {{ p.indicaciones }}</p>
+      }
+      <p class="texto-suave">{{ p.cliente?.nombre }} · {{ p.cliente?.telefono }}</p>
+    </div>
+
+    <div class="tarjeta">
+      <h3>Productos</h3>
+      @for (linea of p.lineas ?? []; track linea.id) {
+        <p>{{ linea.cantidad }} × {{ linea.producto }}</p>
+      }
+    </div>
+
+    <div class="tarjeta">
+      <p class="fila franja">
+        <app-insignia tipo="prioridad" prefijo="Prioridad" [valor]="p.prioridad" />
+        <span>
+          <ion-icon name="time-outline" aria-hidden="true"></ion-icon>
+          {{ p.franja_inicio | date: 'dd/MM HH:mm' }} – {{ p.franja_fin | date: 'HH:mm' }}
+        </span>
+      </p>
+      @if (p.observaciones) {
+        <p class="texto-suave">Obs.: {{ p.observaciones }}</p>
+      }
+    </div>
+
+    <!-- Solo se ofrecen las acciones que el estado permite (la regla real está en el backend). -->
+    @switch (p.estado) {
+      @case ('asignado') {
+        <ion-button expand="block" class="boton-grande" [disabled]="guardando()" (click)="cambiarEstado('recogido')">
+          Marcar como recogido
+        </ion-button>
+      }
+      @case ('recogido') {
+        <ion-button expand="block" class="boton-grande" [disabled]="guardando()" (click)="cambiarEstado('en_ruta')">
+          Marcar como en ruta
+        </ion-button>
+      }
+      @case ('en_ruta') {
+        <ion-button
+          expand="block"
+          color="success"
+          class="boton-grande"
+          [disabled]="guardando()"
+          (click)="cambiarEstado('entregado')"
+        >
+          Marcar como entregado
+        </ion-button>
+        <ion-button
+          expand="block"
+          color="danger"
+          class="boton-grande ion-margin-top"
+          [disabled]="guardando()"
+          [routerLink]="['/tabs/pedidos', p.id, 'no-entregado']"
+        >
+          Marcar como no entregado
+        </ion-button>
+      }
+    }
+
+    @if (admiteRegistros()) {
+      <div class="fila-botones ion-margin-top">
+        <ion-button fill="outline" [routerLink]="['/tabs/pedidos', p.id, 'evidencia']">
+          <ion-icon slot="start" name="camera-outline" aria-hidden="true"></ion-icon>
+          Evidencia
+        </ion-button>
+        <ion-button fill="outline" [routerLink]="['/tabs/pedidos', p.id, 'incidencia']">
+          <ion-icon slot="start" name="warning-outline" aria-hidden="true"></ion-icon>
+          Incidencia
+        </ion-button>
+      </div>
+    }
+
+    <ion-button expand="block" fill="clear" class="ion-margin-top" [routerLink]="['/tabs/pedidos', p.id, 'registros']">
+      Evidencias ({{ p.evidencias?.length ?? 0 }}) e incidencias ({{ p.incidencias?.length ?? 0 }})
+    </ion-button>
+  }
+</ion-content>
